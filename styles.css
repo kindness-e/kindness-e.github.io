@@ -1475,3 +1475,32 @@ html[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
     font-size: 20px;
   }
 }
+
+/* Theme toggle in the sidebar (inner pages) */
+
+.social-links .theme-toggle-item {
+  margin-left: auto;
+}
+
+.sidebar .theme-toggle {
+  color: var(--text-muted);
+}
+
+.sidebar .theme-toggle:hover {
+  color: var(--text);
+  opacity: 1;
+}
+
+/* Extra dark-theme colours used by inner pages */
+
+html[data-theme="dark"] {
+  --placeholder-bg: #38383d;
+  --badge-neutral-bg: #3a3a3f;
+  --sage-light: #262c24;
+  --sage-track: #3a4535;
+  --cover-bg: #33332f;
+}
+
+html[data-theme="dark"] .badge--reading {
+  background: #34402f;
+}
