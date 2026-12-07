@@ -1,7 +1,6 @@
 ---
 title: Empirical Trust-Signal Reward Hacking in Multi-Agent RL
 date: 2026-06-19
-tags: [Research, Reward Hacking, Multi-Agent RL, Alignment]
 summary: Investigating whether RL agents rewarded on imperfect trust signals become trustworthy or learn to exploit the metric.
 ---
 

@@ -16,7 +16,6 @@ Start the file with a front-matter block:
     ---
     title: My First Post
     date: 2026-12-07
-    tags: [Machine Learning, Alignment]
     summary: One or two sentences shown on the homepage. (optional)
     draft: true            (optional: hides the post until removed)
     ---
@@ -31,8 +30,6 @@ The look is the hugo-PaperMod theme (MIT, see static/css/style.css).
 """
 
 import html
-import json
-import math
 import re
 import shutil
 import sys
@@ -62,18 +59,14 @@ POSTS_PER_PAGE = 10
 
 MENU = [
     ("Posts", "/"),
-    ("Archive", "/archives/"),
-    ("Search", "/search/"),
-    ("Tags", "/tags/"),
     ("About", "/about/"),
 ]
 
 SOCIAL = [
     ("Email", "mailto:kindnessezekwe@outlook.com", "email"),
     ("GitHub", "https://github.com/kindness-e", "github"),
-    ("LinkedIn", "https://www.linkedin.com/in/kindness-ezekwe-7266771b3/", "linkedin"),
     ("X", "https://x.com/kindnessezek", "x"),
-    ("RSS", "/index.xml", "rss"),
+    ("LinkedIn", "https://www.linkedin.com/in/kindness-ezekwe-7266771b3/", "linkedin"),
 ]
 
 # Old page addresses, kept working by redirecting to their new home.
@@ -97,7 +90,6 @@ ICONS = {
     "github": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>',
     "linkedin": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path><rect x="2" y="9" width="4" height="12"></rect><circle cx="4" cy="4" r="2"></circle></svg>',
     "x": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>',
-    "rss": '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg>',
 }
 
 THEME_INIT = """<script>
@@ -133,7 +125,6 @@ THEME_TOGGLE = """<button id="theme-toggle" class="theme-toggle" accesskey="t" t
                     <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
                 </button>"""
 
-SEARCH_ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>'
 
 TOP_LINK = '<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 11 12 6 7 11"></polyline><polyline points="17 18 12 13 7 18"></polyline></svg></a>'
 
@@ -143,7 +134,6 @@ class Page:
     slug: str
     title: str
     date: date | None
-    tags: list[str]
     summary: str
     body_html: str
     text: str
@@ -164,11 +154,6 @@ class Page:
 
 def esc(s: str) -> str:
     return html.escape(s, quote=True)
-
-
-def slugify(s: str) -> str:
-    s = re.sub(r"[^\w\s-]", "", s.lower()).strip()
-    return re.sub(r"[\s_]+", "-", s)
 
 
 def fmt_date(d: date) -> str:
@@ -198,11 +183,6 @@ def parse_front_matter(raw: str, path: Path) -> tuple[dict, str]:
             value = value[1:-1]
         meta[key.strip().lower()] = value
     return meta, body
-
-
-def parse_tags(value: str) -> list[str]:
-    value = value.strip().strip("[]")
-    return [t.strip().strip("\"'") for t in value.split(",") if t.strip()]
 
 
 def render_markdown(text: str) -> tuple[str, list]:
@@ -238,7 +218,6 @@ def load_page(path: Path) -> Page:
         slug=path.stem,
         title=meta.get("title", path.stem.replace("-", " ").title()),
         date=d,
-        tags=parse_tags(meta.get("tags", "")),
         summary=summary,
         body_html=body_html,
         text=text,
@@ -277,6 +256,7 @@ def base(*, title: str, main: str, path: str, is_list: bool, description: str = 
 <meta name="author" content="{esc(AUTHOR)}">
 <link rel="canonical" href="{BASE_URL}{path}">
 <link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/custom.css">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -323,8 +303,8 @@ def post_meta(p: Page) -> str:
     return "&nbsp;|&nbsp;".join(parts)
 
 
-def entry(p: Page, extra_class: str = "") -> str:
-    return f"""<article class="post-entry{extra_class}">
+def entry(p: Page) -> str:
+    return f"""<article class="post-entry">
   <header class="entry-header">
     <h2 class="entry-hint-parent">{esc(p.title)}</h2>
   </header>
@@ -356,11 +336,6 @@ def toc_html(tokens: list) -> str:
     </summary>
     <div class="inner">{walk(tokens)}</div>
 </details>"""
-
-
-def page_header(title: str, description: str = "") -> str:
-    desc = f'\n  <div class="post-description">{description}</div>' if description else ""
-    return f'<header class="page-header">\n  <h1>{title}</h1>{desc}\n</header>'
 
 
 # ----------------------------- pages -------------------------------------
@@ -402,7 +377,6 @@ def build_home(posts: list[Page]) -> None:
 
 
 def build_post(p: Page, newer: Page | None, older: Page | None) -> None:
-    tags = "".join(f'<li><a href="/tags/{slugify(t)}/">{esc(t)}</a></li>' for t in p.tags)
     nav = ""
     if newer or older:
         links = ""
@@ -419,7 +393,6 @@ def build_post(p: Page, newer: Page | None, older: Page | None) -> None:
   {toc_html(p.toc)}
   <div class="post-content md-content">{p.body_html}</div>
   <footer class="post-footer">
-    <ul class="post-tags">{tags}</ul>
     {nav}
   </footer>
 </article>"""
@@ -436,67 +409,6 @@ def build_standalone(p: Page) -> None:
 </article>"""
     write(f"{p.slug}/index.html", base(title=p.title, main=main, path=f"/{p.slug}/", is_list=False))
 
-
-def build_archive(posts: list[Page]) -> None:
-    out = [page_header("Archive")]
-    years: dict[int, list[Page]] = {}
-    for p in posts:
-        years.setdefault(p.date.year, []).append(p)
-    for year, ps in years.items():
-        out.append(f'<div class="archive-year">\n  <h2 class="archive-year-header" id="{year}">'
-                   f'<a class="archive-header-link" href="#{year}">{year}</a>'
-                   f'<sup class="archive-count">&nbsp;{len(ps)}</sup></h2>')
-        months: dict[str, list[Page]] = {}
-        for p in ps:
-            months.setdefault(f"{p.date:%B}", []).append(p)
-        for month, mps in months.items():
-            items = "\n".join(
-                f'      <div class="archive-entry">\n        <h3 class="archive-entry-title entry-hint-parent">{esc(p.title)}</h3>\n'
-                f'        <div class="archive-meta">{post_meta(p)}</div>\n'
-                f'        <a class="entry-link" aria-label="post link to {esc(p.title)}" href="{p.url}"></a>\n      </div>'
-                for p in mps
-            )
-            out.append(f'  <div class="archive-month">\n    <h3 class="archive-month-header" id="{year}-{month}">'
-                       f'<a class="archive-header-link" href="#{year}-{month}">{month}</a>'
-                       f'<sup class="archive-count">&nbsp;{len(mps)}</sup></h3>\n'
-                       f'    <div class="archive-posts">\n{items}\n    </div>\n  </div>')
-        out.append("</div>")
-    write("archives/index.html", base(title="Archive", main="\n".join(out), path="/archives/", is_list=True))
-
-
-def build_tags(posts: list[Page]) -> None:
-    tags: dict[str, list[Page]] = {}
-    names: dict[str, str] = {}
-    for p in posts:
-        for t in p.tags:
-            s = slugify(t)
-            names.setdefault(s, t)
-            tags.setdefault(s, []).append(p)
-    items = "\n".join(
-        f'    <li><a href="/tags/{s}/">{esc(names[s])} <sup><strong><sup>{len(tags[s])}</sup></strong></sup> </a></li>'
-        for s in sorted(tags, key=lambda s: names[s].lower())
-    )
-    main = page_header("Tags") + f'\n<ul class="terms-tags">\n{items}\n</ul>'
-    write("tags/index.html", base(title="Tags", main=main, path="/tags/", is_list=True))
-    for s, ps in tags.items():
-        main = page_header(esc(names[s])) + "\n" + "\n".join(entry(p, " tag-entry") for p in ps)
-        write(f"tags/{s}/index.html", base(title=names[s], main=main, path=f"/tags/{s}/", is_list=True))
-
-
-def build_search(posts: list[Page]) -> None:
-    main = page_header(f"Search&nbsp;{SEARCH_ICON}") + """
-<div id="searchbox" class="searchbox">
-    <input id="searchInput" disabled placeholder="Search &crarr;" aria-label="search" type="search" autocomplete="off" maxlength="64">
-    <ul id="searchResults" class="searchResults" aria-label="search results"></ul>
-</div>"""
-    write("search/index.html", base(title="Search", main=main, path="/search/", is_list=True,
-                                    extra_scripts='<script src="/js/search.js"></script>'))
-    index = [
-        {"title": p.title, "permalink": p.url, "summary": p.summary, "tags": p.tags,
-         "content": " ".join(p.text.split())}
-        for p in posts
-    ]
-    write("index.json", json.dumps(index, ensure_ascii=False))
 
 
 def build_rss(posts: list[Page]) -> None:
@@ -568,9 +480,6 @@ def main() -> None:
         newer = posts[i - 1] if i > 0 else None
         older = posts[i + 1] if i + 1 < len(posts) else None
         build_post(p, newer, older)
-    build_archive(posts)
-    build_tags(posts)
-    build_search(posts)
     build_rss(posts)
     build_404()
     build_redirects()
